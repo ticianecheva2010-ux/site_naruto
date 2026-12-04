@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="kurama">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KONOHA ARCHIVES | O Legado Shinobi</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@300;400;600;800&family=Shojumaru&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           VARIÁVEIS E TEMAS DE CHAKRA
+           ========================================= */
+        :root {
+            --bg-dark: #090a0f;
+            --bg-card: rgba(20, 22, 32, 0.78);
+            --text-main: #f4f4f6;
+            --text-muted: #9ca3af;
+            --primary: #ff6b00;
+            --secondary: #00d2ff;
+            --glow: rgba(255, 107, 0, 0.5);
+            --border-glow: rgba(255, 107, 0, 0.35);
+            --hero-glow: rgba(255, 107, 0, 0.12);
+        }
+
+        [data-theme="sharingan"] {
+            --primary: #e60026;
+            --secondary: #9d00ff;
+            --glow: rgba(230, 0, 38, 0.6);
+            --border-glow: rgba(230, 0, 38, 0.45);
+            --hero-glow: rgba(230, 0, 38, 0.14);
+        }
+
+        [data-theme="sennin"] {
+            --primary: #ffb703;
+            --secondary: #10b981;
+            --glow: rgba(255, 183, 3, 0.55);
+            --border-glow: rgba(16, 185, 129, 0.45);
+            --hero-glow: rgba(16, 185, 129, 0.13);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        #chakra-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .screen-flash {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0;
+            background: radial-gradient(circle, var(--glow), transparent 70%);
+            transition: opacity 0.25s ease;
+        }
+
+        .screen-flash.active {
+            opacity: 0.75;
+        }
+
+        /* =========================================
+           NAVEGAÇÃO & SELETOR DE CHAKRA
+           ========================================= */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(9, 10, 15, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glow);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Shojumaru', cursive;
+            font-size: 1.45rem;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--glow);
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.88rem;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .chakra-switcher {
+            display: flex;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.35rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-btn {
+            border: none;
+            padding: 0.4rem 0.85rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #fff;
+            background: transparent;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        /* =========================================
+           HERO SECTION
+           ========================================= */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8.5rem 5% 4rem;
+            background: radial-gradient(circle at center, var(--hero-glow) 0%, transparent 70%);
+            transition: background 0.5s ease;
+        }
+
+        .hero-badge {
+            padding: 0.5rem 1.2rem;
+            border: 1px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 0 20px var(--glow);
+            animation: pulse 2.5s infinite;
+        }
+
+        .hero h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2.8rem, 7vw, 5.8rem);
+  font-weight: 900;
+  line-height: 1.06;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+
+  color: #ffffff; /* fallback caso o gradiente/clip não aplique */
+  background: linear-gradient(180deg, #ffffff 30%, var(--primary, #f59e0b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 680px;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            padding: 1rem 2.4rem;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 25px var(--glow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 35px var(--glow);
+        }
+
+        .btn-secondary {
+            padding: 1rem 2.4rem;
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* =========================================
+           SEÇÕES GERAIS
+           ========================================= */
+        section {
+            padding: 5.5rem 8%;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header span {
+            color: var(--primary);
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            margin-top: 0.5rem;
+        }
+
+        /* =========================================
+           ENCICLOPÉDIA SHINOBI
+           ========================================= */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 0.6rem 1.4rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .ninja-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 2rem;
+        }
+
+        .ninja-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+        }
+
+        .ninja-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 22px var(--border-glow);
+        }
+
+        .ninja-kanji {
+            position: absolute;
+            top: -12px;
+            right: 12px;
+            font-size: 6rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.035);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .ninja-rank {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .ninja-card h3 {
+            font-size: 1.55rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .ninja-title {
+            color: var(--secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .ninja-desc {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            line-height: 1.6;
+            margin-bottom: 1.4rem;
+        }
+
+        .stat-bar {
+            margin-bottom: 0.7rem;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .card-hint {
+            margin-top: 1.2rem;
+            font-size: 0.78rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* =========================================
+           MODAL DE DETALHES DO SHINOBI
+           ========================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 2000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #121520;
+            border: 1px solid var(--border-glow);
+            border-radius: 18px;
+            max-width: 540px;
+            width: 100%;
+            padding: 2.2rem;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .modal-box h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .modal-quote {
+            margin: 1.2rem 0;
+            padding: 1rem 1.2rem;
+            border-left: 3px solid var(--primary);
+            background: rgba(255, 255, 255, 0.04);
+            font-style: italic;
+            color: var(--text-main);
+        }
+
+        .modal-meta {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.65;
+        }
+
+        /* =========================================
+           SIMULADOR DE JUTSUS
+           ========================================= */
+        .jutsu-arena {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .seal-sequence-display {
+            min-height: 62px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px dashed rgba(255, 255, 255, 0.22);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .seals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 1rem;
+            margin: 1.8rem 0;
+        }
+
+        .seal-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .seal-btn:hover {
+            background: var(--primary);
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .seal-kanji {
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .jutsu-actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        #jutsu-result {
+            margin-top: 1.6rem;
+            font-family: 'Shojumaru', cursive;
+            font-size: clamp(1.2rem, 2.8vw, 1.8rem);
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--glow);
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #jutsu-result.pop {
+            animation: popJutsu 0.45s ease;
+        }
+
+        .jutsu-recipes {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .jutsu-recipes strong {
+            color: var(--primary);
+        }
+
+        /* =========================================
+           TIMELINE & FOOTER
+           ========================================= */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+            padding-left: 2rem;
+            border-left: 3px solid var(--primary);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2.8rem;
+            background: var(--bg-card);
+            padding: 1.8rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.65rem;
+            top: 1.8rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .timeline-era {
+            color: var(--secondary);
+            font-weight: 800;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .timeline-item h3 {
+            font-size: 1.35rem;
+            margin: 0.4rem 0 0.7rem;
+        }
+
+        .timeline-item p {
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .autores-secao {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+.autores-titulo {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  color: #ffffff;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+}
+
+.authors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.author-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 1.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.author-photo-box {
+  width: 115px;
+  height: 115px;
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--primary, #f97316);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.author-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.author-placeholder {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary, #f97316);
+}
+
+.author-info span {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary, #f97316);
+  margin-bottom: 0.3rem;
+}
+
+.author-info h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.4rem;
+  color: #ffffff;
+  margin-bottom: 0.4rem;
+}
+
+.author-info p {
+  font-size: 0.92rem;
+  color: #a1a1aa;
+  line-height: 1.5;
+}
+
+        footer {
+            text-align: center;
+            padding: 3rem 5%;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        @keyframes popJutsu {
+            0% { transform: scale(0.75); opacity: 0.2; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 860px) {
+            nav ul { display: none; }
+            header { flex-wrap: wrap; justify-content: center; }
+            .hero { padding-top: 10.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen-flash" id="screen-flash"></div>
+    <canvas id="chakra-canvas"></canvas>
+
+    <header>
+        <div class="logo">KONOHA ARCHIVES</div>
+        <nav>
+            <ul>
+                <li><a href="#shinobis">Lendas Shinobi</a></li>
+                <li><a href="#jutsu-lab">Dojo de Selos</a></li>
+                <li><a href="#historia">Crônicas</a></li>
+            </ul>
+        </nav>
+        <div class="chakra-switcher">
+            <button class="mode-btn active" type="button" onclick="setChakraMode('kurama', this)">Kurama</button>
+            <button class="mode-btn" type="button" onclick="setChakraMode('sharingan', this)">Sharingan</button>
+            <button class="mode-btn" type="button" onclick="setChakraMode('sennin', this)">Sábio</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-badge">A Vontade do Fogo Nunca se Apaga</div>
+        <h1>O Universo Definitivo<br>Dos Shinobis</h1>
+        <p>Explore os segredos das Cinco Grandes Nações, domine os selos de mão elementares e reviva a jornada de Naruto até se tornar Hokage.</p>
+        <div class="cta-group">
+            <a href="#shinobis" class="btn-primary">Explorar Lendas</a>
+            <a href="#jutsu-lab" class="btn-secondary">Conjurar Jutsu</a>
+        </div>
+    </section>
+
+    <section id="shinobis">
+        <div class="section-header">
+            <span>Arquivos da Aldeia da Folha</span>
+            <h2>Lendas do Mundo Ninja</h2>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" type="button" onclick="filterNinjas('all', this)">Todos</button>
+            <button class="filter-btn" type="button" onclick="filterNinjas('konoha', this)">Konohagakure</button>
+            <button class="filter-btn" type="button" onclick="filterNinjas('akatsuki', this)">Akatsuki</button>
+            <button class="filter-btn" type="button" onclick="filterNinjas('lendarios', this)">Deuses Shinobi</button>
+        </div>
+
+        <div class="ninja-grid" id="ninja-container"></div>
+    </section>
+
+    <section id="jutsu-lab">
+        <div class="section-header">
+            <span>Treinamento de Chakra</span>
+            <h2>Simulador de Selos de Mão</h2>
+        </div>
+
+        <div class="jutsu-arena">
+            <p>Clique nos selos para canalizar chakra. Mesmo se errar no começo, o final da sequência ativa o jutsu:</p>
+
+            <div class="seal-sequence-display" id="seal-display">Aguardando selos de mão...</div>
+
+            <div class="seals-grid">
+                <button class="seal-btn" type="button" onclick="addSeal('Tigre')"><span class="seal-kanji">寅</span><span>Tigre</span></button>
+                <button class="seal-btn" type="button" onclick="addSeal('Dragão')"><span class="seal-kanji">辰</span><span>Dragão</span></button>
+                <button class="seal-btn" type="button" onclick="addSeal('Serpente')"><span class="seal-kanji">巳</span><span>Serpente</span></button>
+                <button class="seal-btn" type="button" onclick="addSeal('Carneiro')"><span class="seal-kanji">未</span><span>Carneiro</span></button>
+                <button class="seal-btn" type="button" onclick="addSeal('Macaco')"><span class="seal-kanji">申</span><span>Macaco</span></button>
+                <button class="seal-btn" type="button" onclick="addSeal('Javali')"><span class="seal-kanji">亥</span><span>Javali</span></button>
+            </div>
+
+            <div class="jutsu-actions">
+                <button class="btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.8rem;" type="button" onclick="undoSeal()">Desfazer Selo</button>
+                <button class="btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.8rem;" type="button" onclick="clearSeals()">Limpar Chakra</button>
+            </div>
+
+            <div id="jutsu-result"></div>
+
+            <div class="jutsu-recipes">
+                <span><strong>Katon Bola de Fogo:</strong> Serpente → Carneiro → Macaco → Javali → Tigre</span>
+                <span><strong>Chidori:</strong> Macaco → Dragão → Tigre</span>
+                <span><strong>Kage Bunshin:</strong> Carneiro → Serpente → Tigre</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="historia">
+        <div class="section-header">
+            <span>Pergaminhos Históricos</span>
+            <h2>Crônicas da Era Shinobi</h2>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <span class="timeline-era">Era da Fundação</span>
+                <h3>O Vale do Fim: Hashirama vs. Madara</h3>
+                <p>Após fundarem Konoha juntos, os dois maiores shinobis da história entram em choque ideológico e moldam o Vale do Fim.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-era">O Ataque da Raposa</span>
+                <h3>O Sacrifício do Quarto Hokage</h3>
+                <p>Minato e Kushina selam metade de Kurama no recém-nascido Naruto, confiando a ele o futuro da vila.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-era">Invasão de Pain</span>
+                <h3>O Herói da Aldeia da Folha</h3>
+                <p>Dominando o Modo Sábio, Naruto enfrenta os Seis Caminhos de Pain e conquista o reconhecimento de Konoha.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-era">Quarta Grande Guerra Ninja</span>
+                <h3>A Aliança Shinobi e o Duelo Final</h3>
+                <p>As nações se unem contra ameaças globais até o confronto decisivo entre Naruto e Sasuke no Vale do Fim.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>"Eu nunca volto atrás na minha palavra... Esse é o meu jeito ninja!" — Naruto Uzumaki</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">Konoha Archives • Edição Interativa</p>
+    </footer>
+
+    <div class="modal-backdrop" id="ninja-modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-box">
+            <button class="modal-close" type="button" onclick="closeModal()">✕</button>
+            <span class="ninja-rank" id="modal-category"></span>
+            <h3 id="modal-name"></h3>
+            <div class="ninja-title" id="modal-title"></div>
+            <p class="modal-meta" id="modal-jutsu"></p>
+            <div class="modal-quote" id="modal-quote"></div>
+            <p class="modal-meta" id="modal-desc"></p>
+        </div>
+    </div>
+    <section id="autores" class="autores-secao">
+        <h2 class="autores-titulo">Autores</h2>
+      
+        <div class="authors-grid">
+          <article class="author-card">
+            <div class="author-photo-box">
+              <img src="ticiane.jpg" alt="Foto de Ticiane" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="author-placeholder" style="display: none;">T</span>
+            </div>
+            <div class="author-info">
+              <span>Autora</span>
+              <h3>Ticiane</h3>
+              <p>Desenvolvimento, pesquisa de conteúdo e organização visual do projeto.</p>
+            </div>
+          </article>
+      
+          <article class="author-card">
+            <div class="author-photo-box">
+              <img src="Eu.jpg" alt="Foto de Gustavo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+              <span class="author-placeholder" style="display: none;">G</span>
+            </div>
+            <div class="author-info">
+              <span>Autor</span>
+              <h3>Gustavo</h3>
+              <p>Desenvolvimento, estruturação do código e implementação das interações.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    <script>
+        /* =========================================
+           1. DADOS DOS SHINOBIS
+           ========================================= */
+        const shinobis = [
+            {
+                name: "Naruto Uzumaki",
+                title: "Sétimo Hokage • Jinchuuriki da Kurama",
+                category: "konoha",
+                kanji: "火",
+                signatureJutsu: "Futon: Rasenshuriken e Modo Kurama",
+                quote: "Eu não vou desistir. Desistir é o que faz você perder!",
+                desc: "De garoto isolado a símbolo de paz e união entre as vilas shinobi.",
+                ninjutsu: 98,
+                taijutsu: 95,
+                chakra: 100,
+            },
+            {
+                name: "Sasuke Uchiha",
+                title: "Hokage das Sombras • Rinnegan",
+                category: "konoha",
+                kanji: "雷",
+                signatureJutsu: "Chidori, Amaterasu e Susanoo Perfeito",
+                quote: "Mesmo que a escuridão engula tudo, eu carrego o fardo pelas sombras.",
+                desc: "Rival e amigo inseparável de Naruto, protege Konoha nos bastidores.",
+                ninjutsu: 99,
+                taijutsu: 96,
+                chakra: 95
+            },
+            {
+                name: "Itachi Uchiha",
+                title: "Membro da Akatsuki • Mestre do Genjutsu",
+                category: "akatsuki",
+                kanji: "鴉",
+                signatureJutsu: "Tsukuyomi, Amaterasu e Espada de Totsuka",
+                quote: "As pessoas vivem suas vidas ligadas ao que elas aceitam como correto e verdadeiro.",
+                desc: "Assumiu o peso de vilão para proteger o irmão mais novo e a aldeia.",
+                ninjutsu: 97,
+                taijutsu: 92,
+                chakra: 85
+            },
+            {
+                name: "Kakashi Hatake",
+                title: "Sexto Hokage • O Ninja que Copiou Mil Jutsus",
+                category: "konoha",
+                kanji: "写",
+                signatureJutsu: "Raikiri (Corte Relâmpago) e Kamui",
+                quote: "No mundo ninja, aqueles que quebram as regras são tratados como lixo, mas aqueles que abandonam seus amigos são piores que lixo.",
+                desc: "Estrategista brilhante que moldou o Time 7 e guiou Konoha após a guerra.",
+                ninjutsu: 94,
+                taijutsu: 90,
+                chakra: 82
+            },
+            {
+                name: "Madara Uchiha",
+                title: "Lenda dos Uchiha • Cofundador de Konoha",
+                category: "lendarios",
+                kanji: "神",
+                signatureJutsu: "Tengai Shinsei e Susanoo Estabilizado",
+                quote: "Acorde para a realidade! Nada acontece como planejado neste mundo amaldiçoado.",
+                desc: "Força colossal da história ninja que desafiou toda a Aliança Shinobi.",
+                ninjutsu: 100,
+                taijutsu: 99,
+                chakra: 100
+            },
+            {
+                name: "Pain (Nagato)",
+                title: "Líder da Akatsuki • Rinnegan",
+                category: "akatsuki",
+                kanji: "痛",
+                signatureJutsu: "Shinra Tensei e Chibaku Tensei",
+                quote: "Aquele que não conhece a dor verdadeira nunca entenderá a verdadeira paz.",
+                desc: "Usou os Seis Caminhos para impor o medo como caminho para o fim das guerras.",
+                ninjutsu: 99,
+                taijutsu: 88,
+                chakra: 98
+            }
+        ];
+
+        function renderNinjas(filter = 'all') {
+            const container = document.getElementById('ninja-container');
+            const filtered = filter === 'all'
+                ? shinobis
+                : shinobis.filter(n => n.category === filter);
+
+            container.innerHTML = filtered.map((ninja, idx) => `
+                <article class="ninja-card" onclick="openModal(${shinobis.indexOf(ninja)})" style="animation-delay: ${idx * 0.05}s">
+                    <div class="ninja-kanji">${ninja.kanji}</div>
+                    <span class="ninja-rank">${ninja.category.toUpperCase()}</span>
+                    <h3>${ninja.name}</h3>
+                    <div class="ninja-title">${ninja.title}</div>
+                    <p class="ninja-desc">${ninja.desc}</p>
+
+                    <div class="stat-bar">
+                        <div class="stat-label"><span>Ninjutsu</span><span>${ninja.ninjutsu}%</span></div>
+                        <div class="bar-bg"><div class="bar-fill" data-width="${ninja.ninjutsu}%"></div></div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-label"><span>Taijutsu</span><span>${ninja.taijutsu}%</span></div>
+                        <div class="bar-bg"><div class="bar-fill" data-width="${ninja.taijutsu}%"></div></div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-label"><span>Reserva de Chakra</span><span>${ninja.chakra}%</span></div>
+                        <div class="bar-bg"><div class="bar-fill" data-width="${ninja.chakra}%"></div></div>
+                    </div>
+                    <div class="card-hint">Clique para ver jutsu e frase marcante →</div>
+                </article>
+            `).join('');
+
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width;
+                });
+            });
+        }
+
+        function filterNinjas(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderNinjas(category);
+        }
+
+        /* =========================================
+           2. MODAL DE DETALHES
+           ========================================= */
+        function openModal(index) {
+            const ninja = shinobis[index];
+            if (!ninja) return;
+            document.getElementById('modal-category').innerText = ninja.category.toUpperCase();
+            document.getElementById('modal-name').innerText = ninja.name;
+            document.getElementById('modal-title').innerText = ninja.title;
+            document.getElementById('modal-jutsu').innerText = `Jutsus principais: ${ninja.signatureJutsu}`;
+            document.getElementById('modal-quote').innerText = `"${ninja.quote}"`;
+            document.getElementById('modal-desc').innerText = ninja.desc;
+            document.getElementById('ninja-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('ninja-modal').classList.remove('open');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'ninja-modal') closeModal();
+        }
+
+        /* =========================================
+           3. SELETOR DE MODO DE CHAKRA
+           ========================================= */
+        let particleColor = '#ff6b00';
+
+        function setChakraMode(mode, btn) {
+            document.documentElement.setAttribute('data-theme', mode);
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const colors = {
+                kurama: '#ff6b00',
+                sharingan: '#e60026',
+                sennin: '#10b981'
+            };
+            particleColor = colors[mode] || '#ff6b00';
+            playTone(mode === 'sharingan' ? 190 : 320, 0.14, 'triangle');
+        }
+
+        /* =========================================
+           4. SIMULADOR DE JUTSUS + ÁUDIO
+           ========================================= */
+        let currentSeals = [];
+        let audioCtx = null;
+
+        const jutsus = [
+            {
+                seq: ["Serpente", "Carneiro", "Macaco", "Javali", "Tigre"],
+                label: "KATON: GOUKAKYUU NO JUTSU! (Bola de Fogo)",
+                freq: 150
+            },
+            {
+                seq: ["Macaco", "Dragão", "Tigre"],
+                label: "CHIDORI! (Mil Pássaros)",
+                freq: 620
+            },
+            {
+                seq: ["Carneiro", "Serpente", "Tigre"],
+                label: "KAGE BUNSHIN NO JUTSU! (Clones das Sombras)",
+                freq: 410
+            }
+        ];
+
+        function playTone(freq, duration = 0.12, type = 'sine') {
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (_) {
+                // Ignora bloqueio de áudio se o navegador restringir
+            }
+        }
+
+        function endsWithSequence(arr, target) {
+            if (arr.length < target.length) return false;
+            const slice = arr.slice(arr.length - target.length);
+            return target.every((val, i) => slice[i] === val);
+        }
+
+        function updateSealDisplay() {
+            const display = document.getElementById('seal-display');
+            display.innerText = currentSeals.length
+                ? currentSeals.join('  ➔  ')
+                : 'Aguardando selos de mão...';
+        }
+
+        function triggerJutsuEffect(jutsu) {
+            const resultDiv = document.getElementById('jutsu-result');
+            const flash = document.getElementById('screen-flash');
+
+            resultDiv.innerText = jutsu.label;
+            resultDiv.classList.remove('pop');
+            void resultDiv.offsetWidth;
+            resultDiv.classList.add('pop');
+
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 260);
+
+            playTone(jutsu.freq, 0.35, 'sawtooth');
+            currentSeals = [];
+        }
+
+        function addSeal(seal) {
+            currentSeals.push(seal);
+            if (currentSeals.length > 10) currentSeals.shift();
+
+            playTone(280 + currentSeals.length * 45, 0.09, 'sine');
+            updateSealDisplay();
+
+            const matched = jutsus.find(j => endsWithSequence(currentSeals, j.seq));
+            if (matched) {
+                triggerJutsuEffect(matched);
+            }
+        }
+
+        function undoSeal() {
+            currentSeals.pop();
+            updateSealDisplay();
+        }
+
+        function clearSeals() {
+            currentSeals = [];
+            updateSealDisplay();
+            document.getElementById('jutsu-result').innerText = '';
+        }
+
+        /* =========================================
+           5. PARTÍCULAS DE CHAKRA
+           ========================================= */
+        const canvas = document.getElementById('chakra-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+
+        const particles = Array.from({ length: 65 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 3 + 1,
+            speedY: -(Math.random() * 1.2 + 0.3),
+            speedX: (Math.random() - 0.5) * 0.8,
+            opacity: Math.random() * 0.7 + 0.2
+        }));
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+
+                if (p.y < 0) {
+                    p.y = canvas.height;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = particleColor;
+                ctx.globalAlpha = p.opacity;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = particleColor;
+                ctx.fill();
+                ctx.restore();
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        renderNinjas();
+        animateParticles();
+        
+    </script>
+</body>
+</html>
